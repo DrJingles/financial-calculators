@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro DCF Valuation Calculator | AXIS AI | EDGAR Model Fixed</title>
+<style>
+:root {
+  --color-primary: #0b4f71;
+  --color-primary-dark: #07384f;
+  --color-primary-light: #e8f4f8;
+  --color-accent: #0076a8;
+  --color-success: #287d3c;
+  --color-warning: #b76100;
+  --color-danger: #b3261e;
+  --color-text: #1f2933;
+  --color-muted: #667085;
+  --color-border: #d7dde5;
+  --color-border-light: #e8edf3;
+  --color-bg: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f9fbfd;
+  --font-base: system-ui, -apple-system, sans-serif;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --space-xs: 0.35rem;
+  --space-sm: 0.65rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --container-width: 1180px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-base); color: var(--color-text); background: var(--color-bg); line-height: 1.5; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; border: none; }
+.container { width: min(100% - 2rem, var(--container-width)); margin-inline: auto; }
+.page-section { padding: var(--space-xl) 0; }
+.site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border-light); box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 50; }
+.header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+.logo { display: flex; align-items: center; gap: var(--space-sm); font-weight: 700; color: var(--color-primary-dark); letter-spacing: -0.02em; font-size: 1.15rem; }
+.logo-mark { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1rem; }
+.hero { background: linear-gradient(135deg, rgba(11,79,113,1), rgba(0,118,168,1)); color: #fff; padding: 3rem 0; }
+.hero-content { max-width: 800px; }
+.eyebrow { margin-bottom: var(--space-sm); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.hero h1 { margin: 0 0 var(--space-sm); font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.hero p { margin: 0; font-size: 1.1rem; color: rgba(255,255,255,0.9); }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; height: 100%; }
+.card-header { padding: var(--space-lg); border-bottom: 1px solid var(--color-border-light); background: var(--color-surface-alt); display: flex; justify-content: space-between; align-items: center; }
+.card-header h2, .card-header h3 { margin: 0; font-size: 1.25rem; color: var(--color-primary-dark); }
+.card-body { padding: var(--space-lg); }
+.card-footer { padding: var(--space-lg); border-top: 1px solid var(--color-border-light); background: var(--color-surface-alt); }
+
+.calculator-layout { display: grid; grid-template-columns: 1fr 400px; gap: var(--space-xl); align-items: start; }
+.form-group { margin-bottom: var(--space-lg); }
+label { display: block; margin-bottom: var(--space-xs); font-weight: 600; font-size: 0.95rem; color: var(--color-text); }
+.input { width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.75rem 0.85rem; transition: all 0.2s; }
+.input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(0,118,168,0.1); }
+.input-prefix { position: relative; }
+.input-prefix span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--color-muted); font-weight: 600; }
+.input-prefix .input { padding-left: 1.8rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.75rem 1.5rem; font-weight: 700; border-radius: var(--radius-sm); transition: all 0.2s; font-size: 0.9rem; }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+.btn-secondary { background: var(--color-surface-alt); color: var(--color-primary); border: 1px solid var(--color-border); }
+.btn-secondary:hover { background: #fff; }
+.btn-outline { background: transparent; border: 1px solid var(--color-border); color: var(--color-muted); padding: 0.5rem 1rem; font-size: 0.8rem; }
+.btn-outline:hover { background: var(--color-surface-alt); color: var(--color-text); }
+
+.status-bar { padding: 1rem; border-radius: var(--radius-md); font-size: 0.9rem; margin-top: 1rem; display: none; align-items: center; gap: 10px; }
+.status-bar.visible { display: flex; }
+.status-loading { background: var(--color-primary-light); color: var(--color-primary); }
+.status-error { background: #fef2f2; color: var(--color-danger); border: 1px solid #fee2e2; }
+.status-success { background: #f0fdf4; color: var(--color-success); border: 1px solid #dcfce7; }
+
+.spinner { width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rotate 0.8s linear infinite; }
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.assumptions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); }
+.results-panel { position: sticky; top: 100px; }
+.result-number { font-size: 3rem; font-weight: 800; color: var(--color-primary-dark); letter-spacing: -0.04em; margin: 0; }
+.result-label { font-weight: 600; color: var(--color-muted); margin-top: -5px; }
+
+.result-list { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-direction: column; gap: 10px; }
+.result-item { display: flex; justify-content: space-between; padding: 12px; background: var(--color-surface-alt); border-radius: var(--radius-sm); font-size: 0.95rem; }
+.result-item strong { color: var(--color-primary-dark); }
+
+.valuation-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-top: 1rem; }
+.undervalued { background: #dcfce7; color: #166534; }
+.overvalued { background: #fee2e2; color: #991b1b; }
+.fair { background: #fef3c7; color: #92400e; }
+
+.fcf-table-container { overflow-x: auto; margin-top: 1.5rem; border: 1px solid var(--color-border-light); border-radius: var(--radius-md); }
+.fcf-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+.fcf-table th { background: var(--color-surface-alt); text-align: left; padding: 12px; font-size: 0.75rem; text-transform: uppercase; color: var(--color-muted); }
+.fcf-table td { padding: 12px; border-top: 1px solid var(--color-border-light); font-size: 0.9rem; }
+
+@media (max-width: 1024px) {
+  .calculator-layout { grid-template-columns: 1fr; }
+  .results-panel { position: static; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="logo">
+      <div class="logo-mark">AXIS</div>
+      AXIS AI | Pro DCF
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="eyebrow">Equity Research & Valuation</div>
+      <h1>Intelligent Stock Valuation</h1>
+      <p>Analyze company intrinsics using public SEC financial statements and professional-grade DCF forecasting.</p>
+    </div>
+  </div>
+</section>
+
+<main class="page-section">
+  <div class="container">
+    <div class="calculator-layout">
+      <!-- Input Stack -->
+      <div class="input-stack">
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header"><h2>1. Company Search</h2></div>
+          <div class="card-body">
+            <div style="display: flex; gap: 10px;">
+              <div style="flex: 1;">
+                <input type="text" id="ticker" class="input" placeholder="Enter Ticker (e.g. NVDA, AAPL)" style="text-transform: uppercase;">
+              </div>
+              <button class="btn btn-primary" id="fetch-btn" onclick="fetchData()">Fetch Data</button>
+            </div>
+            <div id="status-bar" class="status-bar">
+              <div class="spinner" id="status-spinner"></div>
+              <span id="status-text">Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="assumptions-card" hidden>
+          <div class="card-header"><h3>2. Model Assumptions</h3></div>
+          <div class="card-body">
+            <p id="company-info" style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--color-muted);"></p>
+            <div class="assumptions-grid">
+              <div class="form-group"><label>Revenue (TTM)</label><div class="input-prefix"><span>$</span><input type="text" id="revenue" class="input"></div></div>
+              <div class="form-group"><label>Free Cash Flow (TTM)</label><div class="input-prefix"><span>$</span><input type="text" id="fcf" class="input"></div></div>
+              <div class="form-group"><label>Rev. Growth Rate (%)</label><input type="number" id="growth-rate" class="input" step="0.1"></div>
+              <div class="form-group"><label>FCF Margin (%)</label><input type="number" id="fcf-margin" class="input" step="0.1"></div>
+              <div class="form-group"><label>Discount Rate (WACC %)</label><input type="number" id="wacc" class="input" value="10" step="0.1"><small style="display:block;margin-top:4px;color:var(--color-muted);">Auto-set by ticker profile; editable.</small></div>
+              <div class="form-group"><label>Terminal Growth (%)</label><input type="number" id="terminal-growth" class="input" value="2.5" step="0.1"><small style="display:block;margin-top:4px;color:var(--color-muted);">Auto-set by maturity/sector; editable.</small></div>
+              <div class="form-group"><label>Shares Outstanding</label><input type="text" id="shares-out" class="input"></div>
+              <div class="form-group"><label>Net Debt (Debt - Cash)</label><div class="input-prefix"><span>$</span><input type="text" id="net-debt" class="input"></div></div>
+              <div class="form-group"><label>Current Price</label><div class="input-prefix"><span>$</span><input type="text" id="current-price" class="input"></div></div>
+              <div class="form-group"><label>Years Projected</label><input type="number" id="projection-years" class="input" value="5" min="1" max="20"></div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary" onclick="calculate()">Recalculate Model</button>
+            <button class="btn btn-secondary" onclick="location.reload()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Side -->
+      <div class="results-panel" id="results-area" hidden>
+        <div class="card">
+          <div class="card-header">
+            <h3>Intrinsic Valuation</h3>
+            <button class="btn btn-outline" onclick="downloadWordReport()">Export to Word</button>
+          </div>
+          <div class="card-body" style="text-align: center;">
+            <p class="result-number" id="res-intrinsic">--</p>
+            <p class="result-label">Estimated Fair Value</p>
+            <div id="res-badge" class="valuation-badge">--</div>
+            <ul class="result-list">
+              <li class="result-item"><span>Current Price</span><strong id="res-current">--</strong></li>
+              <li class="result-item"><span>Upside / Downside</span><strong id="res-upside">--</strong></li>
+              <li class="result-item"><span>Enterprise Value</span><strong id="res-ev">--</strong></li>
+              <li class="result-item"><span>Equity Value</span><strong id="res-equity">--</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 1.5rem;">
+          <div class="card-header"><h3>Cash Flow Projections</h3></div>
+          <div class="card-body" style="padding: 0;"><div class="fcf-table-container"><table class="fcf-table"><thead><tr><th>Year</th><th>Projected FCF</th><th>Present Value</th></tr></thead><tbody id="fcf-tbody"></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer style="background: var(--color-primary-dark); color: #fff; padding: 4rem 0; margin-top: 5rem; text-align: center;">
+  <div class="container">
+    <div style="margin-bottom: 2.5rem;">
+      <button class="btn btn-primary" onclick="downloadWordReport()" style="background: var(--color-accent); border-radius: 30px; padding: 0.8rem 2.5rem; font-size: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+        Download Equity Research Report (.doc)
+      </button>
+    </div>
+    <p>&copy; 2026 AXIS AI Solutions | Pro DCF Valuation Tool. Powered by public SEC EDGAR/XBRL data through browser-compatible open relay routes and open market-price sources.</p>
+    <p style="font-size: 0.8rem; opacity: 0.6; max-width: 600px; margin: 1rem auto;">Disclaimer: Stock market investments carry risks. This tool is for educational purposes only and does not constitute financial advice.</p>
+  </div>
+</footer>
+
+<script>
+/*
+ * AXIS AI SOLUTIONS | STATIC HTML PUBLIC DATA ENGINE
+ * No API keys required. SEC data is retrieved through CORS-compatible relay routes because
+ * data.sec.gov does not support browser CORS. The financial source remains SEC EDGAR/XBRL.
+ */
+const appId = 'dcf-calculator-edgar-model-report-fixed';
+const SEC_TICKERS_URL = 'https://www.sec.gov/files/company_tickers.json';
+const SEC_FACTS_URL = cik => `https://data.sec.gov/api/xbrl/companyfacts/CIK${cik}.json`;
+const SEC_CONCEPT_URL = (cik, taxonomy, tag) => `https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/${taxonomy}/${tag}.json`;
+const STOOQ_DAILY_URL = ticker => `https://stooq.com/q/l/?s=${encodeURIComponent(ticker.toLowerCase().replace('.', '-'))}.us&f=sd2t2ohlcv&h&e=csv`;
+
+const BUILTIN_COMPANIES = {
+  AAPL: { cik_str: 320193, ticker: 'AAPL', title: 'Apple Inc.' },
+  NVDA: { cik_str: 1045810, ticker: 'NVDA', title: 'NVIDIA Corporation' },
+  MSFT: { cik_str: 789019, ticker: 'MSFT', title: 'Microsoft Corporation' },
+  TSLA: { cik_str: 1318605, ticker: 'TSLA', title: 'Tesla, Inc.' },
+  IBM:  { cik_str: 51143, ticker: 'IBM', title: 'International Business Machines Corporation' },
+  CAT:  { cik_str: 18230, ticker: 'CAT', title: 'Caterpillar Inc.' },
+  AMZN: { cik_str: 1018724, ticker: 'AMZN', title: 'Amazon.com, Inc.' },
+  GOOGL:{ cik_str: 1652044, ticker: 'GOOGL', title: 'Alphabet Inc.' },
+  GOOG: { cik_str: 1652044, ticker: 'GOOG', title: 'Alphabet Inc.' },
+  META: { cik_str: 1326801, ticker: 'META', title: 'Meta Platforms, Inc.' },
+  BRK_B:{ cik_str: 1067983, ticker: 'BRK.B', title: 'Berkshire Hathaway Inc.' },
+  JPM:  { cik_str: 19617, ticker: 'JPM', title: 'JPMorgan Chase & Co.' },
+  V:    { cik_str: 1403161, ticker: 'V', title: 'Visa Inc.' },
+  MA:   { cik_str: 1141391, ticker: 'MA', title: 'Mastercard Incorporated' },
+  XOM:  { cik_str: 34088, ticker: 'XOM', title: 'Exxon Mobil Corporation' },
+  WMT:  { cik_str: 104169, ticker: 'WMT', title: 'Walmart Inc.' },
+  ORCL: { cik_str: 1341439, ticker: 'ORCL', title: 'Oracle Corporation' },
+  NFLX: { cik_str: 1065280, ticker: 'NFLX', title: 'Netflix, Inc.' },
+  COST: { cik_str: 909832, ticker: 'COST', title: 'Costco Wholesale Corporation' },
+  HD:   { cik_str: 354950, ticker: 'HD', title: 'The Home Depot, Inc.' }
+};
+
+const DEFAULT_ASSUMPTION = {
+  name: 'Generic U.S. operating company',
+  wacc: 9.5,
+  terminalGrowth: 2.3,
+  defaultGrowth: 6.0,
+  minGrowth: -5.0,
+  maxGrowth: 15.0,
+  years: 7
+};
+
+const TICKER_ASSUMPTIONS = {
+  AAPL: { name: 'Mega-cap consumer technology', wacc: 7.6, terminalGrowth: 2.8, defaultGrowth: 6.0, minGrowth: -5.0, maxGrowth: 12.0, years: 7 },
+  NVDA: { name: 'High-growth semiconductor platform', wacc: 9.2, terminalGrowth: 3.2, defaultGrowth: 26.0, minGrowth: 5.0, maxGrowth: 38.0, years: 7 },
+  MSFT: { name: 'Mega-cap enterprise software/cloud', wacc: 7.5, terminalGrowth: 2.9, defaultGrowth: 12.0, minGrowth: 0.0, maxGrowth: 20.0, years: 7 },
+  TSLA: { name: 'High-beta automotive/energy growth', wacc: 10.8, terminalGrowth: 3.0, defaultGrowth: 16.0, minGrowth: -5.0, maxGrowth: 28.0, years: 7 },
+  IBM:  { name: 'Mature enterprise technology/services', wacc: 8.2, terminalGrowth: 2.1, defaultGrowth: 4.0, minGrowth: -4.0, maxGrowth: 9.0, years: 7 },
+  CAT:  { name: 'Cyclical industrial machinery', wacc: 8.8, terminalGrowth: 2.2, defaultGrowth: 5.0, minGrowth: -8.0, maxGrowth: 12.0, years: 7 },
+  AMZN: { name: 'Mega-cap ecommerce/cloud', wacc: 8.7, terminalGrowth: 3.0, defaultGrowth: 13.0, minGrowth: 0.0, maxGrowth: 22.0, years: 7 },
+  GOOGL:{ name: 'Mega-cap digital advertising/cloud', wacc: 7.8, terminalGrowth: 2.9, defaultGrowth: 10.0, minGrowth: -2.0, maxGrowth: 18.0, years: 7 },
+  GOOG: { name: 'Mega-cap digital advertising/cloud', wacc: 7.8, terminalGrowth: 2.9, defaultGrowth: 10.0, minGrowth: -2.0, maxGrowth: 18.0, years: 7 },
+  META: { name: 'Mega-cap digital advertising/platform', wacc: 8.1, terminalGrowth: 2.8, defaultGrowth: 9.0, minGrowth: -4.0, maxGrowth: 18.0, years: 7 }
+};
+
+const DATA_ROUTES = [
+  { name: 'Jina Reader relay', mode: 'text', url: u => 'https://r.jina.ai/' + u },
+  { name: 'AllOrigins relay', mode: 'text', url: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { name: 'CodeTabs relay', mode: 'text', url: u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u) },
+  { name: 'CorsProxy.io relay', mode: 'text', url: u => 'https://corsproxy.io/?' + encodeURIComponent(u) },
+  { name: 'Direct browser request', mode: 'json', url: u => u }
+];
+
+const PRICE_ROUTES = [
+  { name: 'Jina Reader relay to Stooq', mode: 'text', url: u => 'https://r.jina.ai/' + u },
+  { name: 'AllOrigins relay to Stooq', mode: 'text', url: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { name: 'Direct Stooq CSV', mode: 'text', url: u => u }
+];
+
+const CONCEPTS = {
+  revenue: [
+    ['us-gaap', 'RevenueFromContractWithCustomerExcludingAssessedTax'],
+    ['us-gaap', 'Revenues'],
+    ['us-gaap', 'SalesRevenueNet']
+  ],
+  operatingCashFlow: [
+    ['us-gaap', 'NetCashProvidedByUsedInOperatingActivities'],
+    ['us-gaap', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations']
+  ],
+  capex: [
+    ['us-gaap', 'PaymentsToAcquirePropertyPlantAndEquipment'],
+    ['us-gaap', 'PaymentsToAcquireProductiveAssets'],
+    ['us-gaap', 'CapitalExpendituresIncurredButNotYetPaid']
+  ],
+  shares: [
+    ['dei', 'EntityCommonStockSharesOutstanding'],
+    ['us-gaap', 'CommonStocksIncludingAdditionalPaidInCapitalSharesOutstanding'],
+    ['us-gaap', 'WeightedAverageNumberOfDilutedSharesOutstanding'],
+    ['us-gaap', 'WeightedAverageNumberOfSharesOutstandingBasic']
+  ],
+  debt: [
+    ['us-gaap', 'DebtCurrentAndNoncurrent'],
+    ['us-gaap', 'LongTermDebtAndFinanceLeaseObligationsCurrentAndNoncurrent'],
+    ['us-gaap', 'LongTermDebtAndFinanceLeaseObligations'],
+    ['us-gaap', 'LongTermDebtCurrent'],
+    ['us-gaap', 'ShortTermBorrowings']
+  ],
+  cash: [
+    ['us-gaap', 'CashAndCashEquivalentsAtCarryingValue'],
+    ['us-gaap', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'],
+    ['us-gaap', 'Cash']
+  ]
+};
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value)));
+
+const fmt = (v, isPrice = false) => {
+  if (v === null || v === undefined || isNaN(v)) return '--';
+  const n = Number(v);
+  if (isPrice) return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (Math.abs(n) >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  if (Math.abs(n) >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+  if (Math.abs(n) >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+  return '$' + n.toLocaleString();
+};
+
+const fmtPlain = v => fmt(v).replace('$', '');
+
+const parseNum = (str) => {
+  if (!str) return 0;
+  let s = String(str).replace(/[$,\s]/g, '').toUpperCase();
+  let mult = 1;
+  if (s.endsWith('T')) mult = 1e12;
+  else if (s.endsWith('B')) mult = 1e9;
+  else if (s.endsWith('M')) mult = 1e6;
+  else if (s.endsWith('K')) mult = 1e3;
+  return (parseFloat(s) || 0) * mult;
+};
+
+function normalizeTicker(raw) {
+  return String(raw || '').trim().toUpperCase().replace('-', '_').replace('.', '_');
+}
+
+function getTickerProfile(ticker) {
+  return { ...DEFAULT_ASSUMPTION, ...(TICKER_ASSUMPTIONS[normalizeTicker(ticker)] || {}) };
+}
+
+function updateStatus(type, message) {
+  const bar = document.getElementById('status-bar');
+  const text = document.getElementById('status-text');
+  const spinner = document.getElementById('status-spinner');
+  bar.className = 'status-bar visible status-' + type;
+  text.textContent = message;
+  spinner.style.display = type === 'loading' ? 'block' : 'none';
+}
+
+async function fetchWithTimeout(url, mode = 'text', timeoutMs = 20000) {
+  if (window.__AXIS_MOCK_FETCH) return await window.__AXIS_MOCK_FETCH(url, mode);
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: { 'Accept': mode === 'json' ? 'application/json,*/*' : 'text/plain,application/json,*/*' }
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return mode === 'json' ? await response.json() : await response.text();
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+function extractJsonFromText(text) {
+  if (!text) throw new Error('empty response');
+  if (typeof text === 'object') return text;
+  const trimmed = String(text).trim();
+  try { return JSON.parse(trimmed); } catch (_) {}
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) {
+    try { return JSON.parse(fenced[1].trim()); } catch (_) {}
+  }
+  const first = trimmed.indexOf('{');
+  const last = trimmed.lastIndexOf('}');
+  if (first >= 0 && last > first) {
+    const candidate = trimmed.slice(first, last + 1);
+    try { return JSON.parse(candidate); } catch (err) { throw new Error('response was not valid JSON after relay extraction'); }
+  }
+  throw new Error('no JSON object found in relay response');
+}
+
+async function fetchJsonOpen(url, label, options = {}) {
+  let lastError = null;
+  const routes = options.routes || DATA_ROUTES;
+  for (const route of routes) {
+    try {
+      updateStatus('loading', `Fetching ${label} via ${route.name}...`);
+      const payload = await fetchWithTimeout(route.url(url), route.mode || 'text', options.timeoutMs || 20000);
+      const data = route.mode === 'json' ? payload : extractJsonFromText(payload);
+      if (data && typeof data === 'object') return { data, route: route.name, url: route.url(url) };
+      throw new Error('empty JSON payload');
+    } catch (err) {
+      lastError = err;
+      await sleep(300);
+    }
+  }
+  throw new Error(`Unable to fetch ${label}. Last error: ${lastError?.message || 'unknown'}`);
+}
+
+async function fetchTextOpen(url, label, options = {}) {
+  let lastError = null;
+  const routes = options.routes || PRICE_ROUTES;
+  for (const route of routes) {
+    try {
+      updateStatus('loading', `Fetching ${label} via ${route.name}...`);
+      const text = await fetchWithTimeout(route.url(url), 'text', options.timeoutMs || 16000);
+      if (text && String(text).trim()) return { text: String(text), route: route.name, url: route.url(url) };
+      throw new Error('empty text payload');
+    } catch (err) {
+      lastError = err;
+      await sleep(300);
+    }
+  }
+  throw new Error(`Unable to fetch ${label}. Last error: ${lastError?.message || 'unknown'}`);
+}
+
+function periodDays(x) {
+  if (!x?.start || !x?.end) return null;
+  return Math.round((new Date(x.end) - new Date(x.start)) / 86400000);
+}
+
+function rowsFromCompanyFacts(facts, conceptPairs, preferredUnits = ['USD']) {
+  const out = [];
+  for (const [taxonomy, tag] of conceptPairs) {
+    const item = facts?.facts?.[taxonomy]?.[tag];
+    if (!item?.units) continue;
+    for (const unit of preferredUnits) {
+      if (Array.isArray(item.units[unit])) {
+        out.push(...item.units[unit].map(row => ({ ...row, taxonomy, concept: tag, unit })));
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function rowsFromCompanyConcept(conceptData, preferredUnits = ['USD']) {
+  const out = [];
+  const units = conceptData?.units || {};
+  for (const unit of preferredUnits) {
+    if (Array.isArray(units[unit])) {
+      out.push(...units[unit].map(row => ({ ...row, taxonomy: conceptData.taxonomy, concept: conceptData.tag, unit })));
+      break;
+    }
+  }
+  return out;
+}
+
+function uniqueRows(rows) {
+  const seen = new Set();
+  return rows.filter(row => {
+    const key = [row.taxonomy, row.concept, row.end, row.filed, row.accn, row.frame, row.form, row.val].join('|');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function selectAnnual(rows) {
+  return uniqueRows(rows)
+    .filter(row => row.val !== undefined && row.val !== null)
+    .filter(row => ['10-K', '10-K/A', '20-F', '20-F/A', '40-F', '40-F/A'].includes(row.form))
+    .filter(row => row.fp === 'FY' || /^CY\d{4}$/.test(row.frame || '') || (periodDays(row) !== null && periodDays(row) >= 250 && periodDays(row) <= 390))
+    .sort((a, b) => new Date(b.end || b.filed || 0) - new Date(a.end || a.filed || 0) || new Date(b.filed || 0) - new Date(a.filed || 0));
+}
+
+function selectInstant(rows) {
+  return uniqueRows(rows)
+    .filter(row => row.val !== undefined && row.val !== null)
+    .filter(row => ['10-K', '10-K/A', '10-Q', '10-Q/A', '20-F', '20-F/A', '40-F', '40-F/A'].includes(row.form))
+    .sort((a, b) => new Date(b.end || b.filed || 0) - new Date(a.end || a.filed || 0) || new Date(b.filed || 0) - new Date(a.filed || 0));
+}
+
+function latestAnnualFromFacts(facts, conceptPairs, preferredUnits = ['USD']) {
+  const rows = selectAnnual(rowsFromCompanyFacts(facts, conceptPairs, preferredUnits));
+  return rows.length ? { value: Number(rows[0].val), meta: rows[0], concept: rows[0].concept, rows } : null;
+}
+
+function latestInstantFromFacts(facts, conceptPairs, preferredUnits = ['USD']) {
+  const rows = selectInstant(rowsFromCompanyFacts(facts, conceptPairs, preferredUnits));
+  return rows.length ? { value: Number(rows[0].val), meta: rows[0], concept: rows[0].concept, rows } : null;
+}
+
+function estimateGrowthFromRevenueRows(rows, ticker) {
+  const profile = getTickerProfile(ticker);
+  const annual = selectAnnual(rows).filter(row => Number(row.val) > 0);
+  const byEnd = [];
+  const seen = new Set();
+  for (const row of annual) {
+    if (!seen.has(row.end)) { byEnd.push(row); seen.add(row.end); }
+    if (byEnd.length >= 4) break;
+  }
+  let oneYear = null;
+  if (byEnd.length >= 2 && Number(byEnd[1].val) > 0) {
+    oneYear = ((Number(byEnd[0].val) / Number(byEnd[1].val)) - 1) * 100;
+  }
+  let cagr = null;
+  if (byEnd.length >= 3) {
+    const newest = Number(byEnd[0].val);
+    const oldest = Number(byEnd[byEnd.length - 1].val);
+    const periods = byEnd.length - 1;
+    if (newest > 0 && oldest > 0 && periods > 0) cagr = (Math.pow(newest / oldest, 1 / periods) - 1) * 100;
+  }
+  const dataGrowth = isFinite(cagr) ? cagr : (isFinite(oneYear) ? oneYear : profile.defaultGrowth);
+  const blended = (0.55 * dataGrowth) + (0.45 * profile.defaultGrowth);
+  const value = clamp(blended, profile.minGrowth, profile.maxGrowth);
+  return {
+    value,
+    oneYear: isFinite(oneYear) ? oneYear : null,
+    cagr: isFinite(cagr) ? cagr : null,
+    source: isFinite(cagr) ? 'blended SEC revenue CAGR with ticker profile' : (isFinite(oneYear) ? 'blended latest SEC revenue growth with ticker profile' : 'ticker profile default')
+  };
+}
+
+async function getCompanyByTicker(ticker) {
+  const normalized = normalizeTicker(ticker);
+  if (BUILTIN_COMPANIES[normalized]) return { ...BUILTIN_COMPANIES[normalized], resolver: 'built-in CIK map' };
+  const { data, route } = await fetchJsonOpen(SEC_TICKERS_URL, 'SEC ticker map');
+  const match = Object.values(data).find(c => normalizeTicker(c.ticker) === normalized);
+  return match ? { ...match, resolver: `SEC ticker map via ${route}` } : null;
+}
+
+async function fetchCompanyFacts(cik, ticker) {
+  return await fetchJsonOpen(SEC_FACTS_URL(cik), `SEC CompanyFacts for ${ticker}`, { timeoutMs: 30000 });
+}
+
+async function fetchConceptRows(cik, label, conceptPairs, preferredUnits = ['USD']) {
+  const errors = [];
+  for (const [taxonomy, tag] of conceptPairs) {
+    try {
+      const result = await fetchJsonOpen(SEC_CONCEPT_URL(cik, taxonomy, tag), `${label} concept ${taxonomy}/${tag}`, { timeoutMs: 18000 });
+      const rows = rowsFromCompanyConcept(result.data, preferredUnits);
+      if (rows.length) return { rows, route: result.route, concept: tag, taxonomy };
+    } catch (err) {
+      errors.push(`${taxonomy}/${tag}: ${err.message}`);
+      await sleep(300);
+    }
+  }
+  return { rows: [], route: 'unavailable', error: errors[0] || 'not reported' };
+}
+
+async function fetchFinancialSnapshot(cik, ticker) {
+  try {
+    const factsResult = await fetchCompanyFacts(cik, ticker);
+    const facts = factsResult.data;
+    const revenue = latestAnnualFromFacts(facts, CONCEPTS.revenue, ['USD']);
+    const operatingCashFlow = latestAnnualFromFacts(facts, CONCEPTS.operatingCashFlow, ['USD']);
+    const capex = latestAnnualFromFacts(facts, CONCEPTS.capex, ['USD']);
+    const shares = latestInstantFromFacts(facts, CONCEPTS.shares, ['shares']);
+    const debt = latestInstantFromFacts(facts, CONCEPTS.debt, ['USD']);
+    const cash = latestInstantFromFacts(facts, CONCEPTS.cash, ['USD']);
+    if (revenue?.value) {
+      const growthInfo = estimateGrowthFromRevenueRows(revenue.rows, ticker);
+      return {
+        sourceMode: 'SEC CompanyFacts', sourceRoute: factsResult.route,
+        revenue, operatingCashFlow, capex, shares, debt, cash,
+        growth: growthInfo.value,
+        growthInfo
+      };
+    }
+    throw new Error('CompanyFacts returned but revenue was not found');
+  } catch (companyFactsError) {
+    const [revenueRows, ocfRows, capexRows, sharesRows, debtRows, cashRows] = await Promise.all([
+      fetchConceptRows(cik, 'revenue', CONCEPTS.revenue, ['USD']),
+      fetchConceptRows(cik, 'operating cash flow', CONCEPTS.operatingCashFlow, ['USD']),
+      fetchConceptRows(cik, 'capital expenditures', CONCEPTS.capex, ['USD']),
+      fetchConceptRows(cik, 'shares', CONCEPTS.shares, ['shares']),
+      fetchConceptRows(cik, 'debt', CONCEPTS.debt, ['USD']),
+      fetchConceptRows(cik, 'cash', CONCEPTS.cash, ['USD'])
+    ]);
+    const revenueAnnual = selectAnnual(revenueRows.rows);
+    const ocfAnnual = selectAnnual(ocfRows.rows);
+    const capexAnnual = selectAnnual(capexRows.rows);
+    const sharesInstant = selectInstant(sharesRows.rows);
+    const debtInstant = selectInstant(debtRows.rows);
+    const cashInstant = selectInstant(cashRows.rows);
+    if (!revenueAnnual.length) throw new Error(`CompanyFacts and CompanyConcept fallback both failed. CompanyFacts error: ${companyFactsError.message}. Concept fallback: ${revenueRows.error || 'no revenue rows'}`);
+    const growthInfo = estimateGrowthFromRevenueRows(revenueRows.rows, ticker);
+    return {
+      sourceMode: 'SEC CompanyConcept fallback',
+      sourceRoute: [revenueRows.route, ocfRows.route, capexRows.route, sharesRows.route].filter(Boolean).join(', '),
+      revenue: revenueAnnual.length ? { value: Number(revenueAnnual[0].val), meta: revenueAnnual[0], concept: revenueAnnual[0].concept, rows: revenueRows.rows } : null,
+      operatingCashFlow: ocfAnnual.length ? { value: Number(ocfAnnual[0].val), meta: ocfAnnual[0], concept: ocfAnnual[0].concept, rows: ocfRows.rows } : null,
+      capex: capexAnnual.length ? { value: Number(capexAnnual[0].val), meta: capexAnnual[0], concept: capexAnnual[0].concept, rows: capexRows.rows } : null,
+      shares: sharesInstant.length ? { value: Number(sharesInstant[0].val), meta: sharesInstant[0], concept: sharesInstant[0].concept, rows: sharesRows.rows } : null,
+      debt: debtInstant.length ? { value: Number(debtInstant[0].val), meta: debtInstant[0], concept: debtInstant[0].concept, rows: debtRows.rows } : null,
+      cash: cashInstant.length ? { value: Number(cashInstant[0].val), meta: cashInstant[0], concept: cashInstant[0].concept, rows: cashRows.rows } : null,
+      growth: growthInfo.value,
+      growthInfo
+    };
+  }
+}
+
+function parseStooqCsv(text) {
+  const raw = String(text || '').trim();
+  const csvStart = raw.indexOf('Symbol,Date,Time,Open,High,Low,Close,Volume');
+  const csv = csvStart >= 0 ? raw.slice(csvStart) : raw;
+  const lines = csv.split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return null;
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  const values = lines[1].split(',').map(v => v.trim());
+  const record = Object.fromEntries(headers.map((h, i) => [h, values[i]]));
+  const close = parseFloat(record.close);
+  return isFinite(close) ? close : null;
+}
+
+async function getCurrentPrice(ticker) {
+  try {
+    const result = await fetchTextOpen(STOOQ_DAILY_URL(ticker), `Stooq daily close for ${ticker}`, { timeoutMs: 16000 });
+    const px = parseStooqCsv(result.text);
+    if (px) return { price: px, source: result.route };
+  } catch (err) {
+    console.warn('Price fetch failed', err);
+  }
+  return { price: null, source: 'manual entry required' };
+}
+
+function deriveModelAssumptions(ticker, snapshot, revenueValue, fcfValue, netDebt) {
+  const profile = getTickerProfile(ticker);
+  const growth = clamp(snapshot.growth ?? profile.defaultGrowth, profile.minGrowth, profile.maxGrowth);
+  const fcfMargin = revenueValue && fcfValue ? (fcfValue / revenueValue) * 100 : 12;
+  const leverageRatio = revenueValue ? netDebt / revenueValue : 0;
+  let wacc = profile.wacc;
+  if (growth > 22) wacc += 0.25;
+  if (fcfMargin > 25) wacc -= 0.15;
+  if (fcfMargin < 4) wacc += 0.4;
+  if (leverageRatio > 0.6) wacc += 0.35;
+  if (leverageRatio < -0.15) wacc -= 0.1;
+  wacc = clamp(wacc, 6.5, 13.5);
+  let terminalGrowth = profile.terminalGrowth;
+  if (growth < 2) terminalGrowth = Math.min(terminalGrowth, 2.1);
+  if (growth > 15) terminalGrowth = Math.max(terminalGrowth, 2.8);
+  terminalGrowth = clamp(terminalGrowth, 1.5, Math.min(3.5, wacc - 1.0));
+  return {
+    profile,
+    growth,
+    fcfMargin,
+    wacc,
+    terminalGrowth,
+    years: profile.years || 7,
+    note: `${profile.name}; growth from ${snapshot.growthInfo?.source || 'profile/default'}`
+  };
+}
+
+function applySnapshotToUi(ticker, company, snapshot, priceInfo) {
+  const revenueValue = snapshot.revenue?.value || 0;
+  const ocfValue = snapshot.operatingCashFlow?.value || 0;
+  const capexValue = Math.abs(snapshot.capex?.value || 0);
+  const fcfValue = ocfValue ? ocfValue - capexValue : 0;
+  const sharesValue = snapshot.shares?.value || 0;
+  const netDebt = (snapshot.debt?.value || 0) - (snapshot.cash?.value || 0);
+  const assumptions = deriveModelAssumptions(ticker, snapshot, revenueValue, fcfValue, netDebt);
+
+  document.getElementById('revenue').value = revenueValue ? fmtPlain(revenueValue) : '';
+  document.getElementById('fcf').value = fcfValue ? fmtPlain(fcfValue) : '';
+  document.getElementById('growth-rate').value = assumptions.growth.toFixed(1);
+  document.getElementById('fcf-margin').value = isFinite(assumptions.fcfMargin) ? assumptions.fcfMargin.toFixed(1) : '12.0';
+  document.getElementById('wacc').value = assumptions.wacc.toFixed(1);
+  document.getElementById('terminal-growth').value = assumptions.terminalGrowth.toFixed(1);
+  document.getElementById('projection-years').value = assumptions.years;
+  document.getElementById('shares-out').value = sharesValue ? fmtPlain(sharesValue) : '';
+  document.getElementById('net-debt').value = fmtPlain(netDebt);
+  document.getElementById('current-price').value = priceInfo.price ? Number(priceInfo.price).toFixed(2) : '';
+
+  const revenueDate = snapshot.revenue?.meta?.end ? `Revenue period ended ${snapshot.revenue.meta.end}` : 'Revenue period unavailable';
+  const routeText = ` CIK resolver: ${company.resolver}. Financials: ${snapshot.sourceMode} via ${snapshot.sourceRoute}. Price: ${priceInfo.source}.`;
+  document.getElementById('company-info').textContent = `Loaded public EDGAR profile for ${company.title}. ${revenueDate}. Auto assumptions: WACC ${assumptions.wacc.toFixed(1)}%, terminal growth ${assumptions.terminalGrowth.toFixed(1)}%, forecast growth ${assumptions.growth.toFixed(1)}% (${assumptions.note}).${routeText} Review assumptions before relying on the model.`;
+  document.getElementById('assumptions-card').hidden = false;
+  document.getElementById('results-area').hidden = false;
+  window.__AXIS_LAST_ASSUMPTIONS = { ticker, ...assumptions };
+
+  return { revenueValue, fcfValue, sharesValue, netDebt, assumptions };
+}
+
+async function fetchData() {
+  const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+  if (!ticker) { updateStatus('error', 'Please enter a ticker symbol.'); return; }
+  const btn = document.getElementById('fetch-btn');
+  btn.disabled = true;
+  updateStatus('loading', `Resolving ${ticker} and requesting SEC EDGAR data...`);
+  try {
+    const company = await getCompanyByTicker(ticker);
+    if (!company) throw new Error(`${ticker} was not found in built-in or SEC ticker maps.`);
+    const cik = String(company.cik_str).padStart(10, '0');
+    const [snapshot, priceInfo] = await Promise.all([
+      fetchFinancialSnapshot(cik, ticker),
+      getCurrentPrice(ticker)
+    ]);
+    const applied = applySnapshotToUi(ticker, company, snapshot, priceInfo);
+    if (!applied.revenueValue || !applied.sharesValue || !priceInfo.price) {
+      updateStatus('error', `Loaded partial data for ${ticker}. Complete missing fields manually, then recalculate.`);
+      return;
+    }
+    calculate();
+    updateStatus('success', `Loaded EDGAR financials and dynamic model assumptions for ${ticker}.`);
+  } catch (err) {
+    console.error(err);
+    updateStatus('error', `Fetch failed: ${err.message}. Manual mode is available below.`);
+    document.getElementById('company-info').textContent = `Manual mode for ${ticker}. Static browser deployments cannot fetch SEC directly because SEC does not support CORS; this version uses CORS-compatible relays, but your network may still block them.`;
+    document.getElementById('assumptions-card').hidden = false;
+    document.getElementById('results-area').hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function calculate() {
+  const rev = parseNum(document.getElementById('revenue').value);
+  const explicitFcf = parseNum(document.getElementById('fcf').value);
+  const gr = parseFloat(document.getElementById('growth-rate').value) / 100;
+  let margin = parseFloat(document.getElementById('fcf-margin').value) / 100;
+  const wacc = parseFloat(document.getElementById('wacc').value) / 100;
+  const tg = parseFloat(document.getElementById('terminal-growth').value) / 100;
+  const yrs = parseInt(document.getElementById('projection-years').value, 10);
+  const shares = parseNum(document.getElementById('shares-out').value);
+  const debt = parseNum(document.getElementById('net-debt').value);
+  const price = parseFloat(document.getElementById('current-price').value);
+  const baseFcf = explicitFcf || (rev && isFinite(margin) ? rev * margin : 0);
+  if (!rev || !baseFcf || !shares || !isFinite(gr) || !isFinite(wacc) || !isFinite(tg) || !isFinite(price) || !yrs) {
+    updateStatus('error', 'Complete revenue, free cash flow, growth, WACC, terminal growth, shares, and price before calculating.');
+    return null;
+  }
+  if (!isFinite(margin) || margin <= 0) {
+    margin = baseFcf / rev;
+    document.getElementById('fcf-margin').value = (margin * 100).toFixed(1);
+  }
+  if (wacc <= tg) {
+    updateStatus('error', 'WACC must exceed Terminal Growth for the Gordon Growth Model.');
+    alert('WACC must exceed Terminal Growth for the Gordon Growth Model.');
+    return null;
+  }
+
+  let totalPV = 0;
+  let projectedFcf = baseFcf;
+  const rows = [];
+  const tbody = document.getElementById('fcf-tbody');
+  tbody.innerHTML = '';
+
+  for (let i = 1; i <= yrs; i++) {
+    const fade = yrs > 1 ? (i - 1) / (yrs - 1) : 1;
+    const yearGrowth = gr + (tg - gr) * fade;
+    projectedFcf *= (1 + yearGrowth);
+    const pv = projectedFcf / Math.pow(1 + wacc, i);
+    totalPV += pv;
+    rows.push({ year: i, growth: yearGrowth, fcf: projectedFcf, pv });
+    tbody.insertAdjacentHTML('beforeend', `<tr><td>Year ${i} <span style="color:var(--color-muted);font-size:0.8em;">(${(yearGrowth * 100).toFixed(1)}%)</span></td><td>${fmt(projectedFcf)}</td><td>${fmt(pv)}</td></tr>`);
+  }
+
+  const terminalValue = (projectedFcf * (1 + tg)) / (wacc - tg);
+  const terminalPV = terminalValue / Math.pow(1 + wacc, yrs);
+  tbody.insertAdjacentHTML('beforeend', `<tr style="font-weight:bold; background:var(--color-surface-alt)"><td>Terminal Value</td><td>${fmt(terminalValue)}</td><td>${fmt(terminalPV)}</td></tr>`);
+
+  const enterpriseValue = totalPV + terminalPV;
+  const equityValue = enterpriseValue - debt;
+  const intrinsicValue = equityValue / shares;
+  const upside = ((intrinsicValue - price) / price) * 100;
+
+  document.getElementById('res-intrinsic').textContent = fmt(intrinsicValue, true);
+  document.getElementById('res-current').textContent = fmt(price, true);
+  document.getElementById('res-ev').textContent = fmt(enterpriseValue);
+  document.getElementById('res-equity').textContent = fmt(equityValue);
+  const upEl = document.getElementById('res-upside');
+  upEl.textContent = `${upside > 0 ? '+' : ''}${upside.toFixed(2)}%`;
+  upEl.style.color = upside > 0 ? 'var(--color-success)' : 'var(--color-danger)';
+  const b = document.getElementById('res-badge');
+  b.textContent = upside > 15 ? 'Potentially Undervalued' : (upside < -15 ? 'Potentially Overvalued' : 'Near Fair Value');
+  b.className = `valuation-badge ${upside > 15 ? 'undervalued' : (upside < -15 ? 'overvalued' : 'fair')}`;
+
+  window.__AXIS_LAST_VALUATION = {
+    rev, baseFcf, growth: gr, margin, wacc, terminalGrowth: tg, years: yrs,
+    shares, debt, price, totalPV, terminalValue, terminalPV, enterpriseValue, equityValue,
+    intrinsicValue, upside, rows, classification: b.textContent
+  };
+  return window.__AXIS_LAST_VALUATION;
+}
+
+function htmlEscape(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]));
+}
+
+function getCompanyNameForReport(ticker) {
+  const info = document.getElementById('company-info').textContent || '';
+  const match = info.match(/profile for (.*?)\. Revenue period/i) || info.match(/profile for (.*?)\. Auto assumptions/i);
+  return (match?.[1] || BUILTIN_COMPANIES[normalizeTicker(ticker)]?.title || ticker).trim();
+}
+
+function buildReportHtml() {
+  let valuation = window.__AXIS_LAST_VALUATION || calculate();
+  if (!valuation || !isFinite(valuation.intrinsicValue)) throw new Error('Run a valid valuation before exporting the report.');
+  const ticker = document.getElementById('ticker').value.toUpperCase() || 'STOCK';
+  const companyName = getCompanyNameForReport(ticker);
+  const intrinsic = document.getElementById('res-intrinsic').textContent;
+  const price = document.getElementById('res-current').textContent;
+  const upside = document.getElementById('res-upside').textContent;
+  const ev = document.getElementById('res-ev').textContent;
+  const equity = document.getElementById('res-equity').textContent;
+  const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const rawUpside = parseFloat(upside.replace('%', ''));
+  const recommendation = rawUpside > 15 ? 'BUY' : (rawUpside < -15 ? 'SELL' : 'HOLD');
+  const recColor = recommendation === 'BUY' ? '#287d3c' : (recommendation === 'SELL' ? '#b3261e' : '#b76100');
+  let tableRows = '';
+  const rows = document.querySelectorAll('#fcf-tbody tr');
+  rows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 3) {
+      tableRows += `<tr><td style="padding:8px;border-bottom:1px solid #eee;">${htmlEscape(cells[0].innerText)}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;">${htmlEscape(cells[1].innerText)}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;">${htmlEscape(cells[2].innerText)}</td></tr>`;
+    }
+  });
+  if (!tableRows) throw new Error('Forecast table is empty. Recalculate the model before exporting.');
+  const assumptionText = htmlEscape(document.getElementById('company-info').textContent || '');
+  return `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>AXIS Report ${htmlEscape(ticker)}</title><style>body{font-family:'Segoe UI',Arial,sans-serif;color:#333;line-height:1.45}.header{border-bottom:2px solid #0b4f71;padding-bottom:10px;margin-bottom:20px}.bank{font-size:24pt;font-weight:bold;color:#0b4f71}.rec-label{font-size:28pt;font-weight:bold;color:${recColor};text-align:right;float:right}.kpi{background:#f4f7f9;padding:14px;margin:16px 0;border-radius:6px}table{width:100%;border-collapse:collapse;margin-top:20px}th{background:#0b4f71;color:white;padding:10px;text-align:left}td{font-size:10pt}.muted{color:#666;font-size:9pt}.page-break{page-break-before:always}</style></head><body><div class="header"><div class="rec-label">${recommendation}</div><div class="bank">AXIS AI SOLUTIONS</div><div class="muted">Equity Research Report | ${date}</div></div><h2>${htmlEscape(companyName)} (${htmlEscape(ticker)})</h2><p><b>Rating: ${recommendation} | Target Price: ${htmlEscape(intrinsic)} | Current Price: ${htmlEscape(price)} | Upside: ${htmlEscape(upside)}</b></p><div class="kpi"><h3>Investment Summary</h3><p>Our analysis indicates an intrinsic valuation of <b>${htmlEscape(intrinsic)}</b> per share. Enterprise value is <b>${htmlEscape(ev)}</b> and equity value is <b>${htmlEscape(equity)}</b>.</p><p>The model uses public EDGAR financial statement data, actual free cash flow as the projection base, a ${htmlEscape(document.getElementById('projection-years').value)}-year forecast period, ${htmlEscape(document.getElementById('growth-rate').value)}% starting FCF growth, ${htmlEscape(document.getElementById('wacc').value)}% WACC, and ${htmlEscape(document.getElementById('terminal-growth').value)}% terminal growth.</p></div><p class="muted">${assumptionText}</p><br clear="all" class="page-break" /><h3>Detailed DCF Forecast</h3><table><thead><tr><th>Period</th><th style="text-align:right">Projected Free Cash Flow</th><th style="text-align:right">Present Value</th></tr></thead><tbody>${tableRows}</tbody></table><div style="margin-top:50px;font-size:8pt;color:#888;">AXIS AI SOLUTIONS. Generated from public financial data and user-reviewed assumptions. Educational use only; not financial advice.</div></body></html>`;
+}
+
+function downloadBlob(blob, filename) {
+  window.__AXIS_LAST_DOWNLOAD = { filename, size: blob.size, type: blob.type, timestamp: new Date().toISOString() };
+  if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
+    window.navigator.msSaveOrOpenBlob(blob, filename);
+    return true;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 1500);
+  return true;
+}
+
+function downloadWordReport() {
+  try {
+    const ticker = document.getElementById('ticker').value.toUpperCase() || 'STOCK';
+    const docHtml = buildReportHtml();
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+    downloadBlob(blob, `AXIS_Report_${ticker}.doc`);
+    updateStatus('success', `Report download prepared for ${ticker}.`);
+  } catch (err) {
+    console.error(err);
+    updateStatus('error', `Report export failed: ${err.message}`);
+  }
+}
+
+async function getTickerSnapshot(ticker) {
+  const company = await getCompanyByTicker(ticker);
+  if (!company) throw new Error(`${ticker} was not found in built-in or SEC ticker maps.`);
+  const cik = String(company.cik_str).padStart(10, '0');
+  const [snapshot, priceInfo] = await Promise.all([fetchFinancialSnapshot(cik, ticker), getCurrentPrice(ticker)]);
+  const revenueValue = snapshot.revenue?.value || null;
+  const ocfValue = snapshot.operatingCashFlow?.value || 0;
+  const capexValue = Math.abs(snapshot.capex?.value || 0);
+  const fcfValue = ocfValue ? ocfValue - capexValue : null;
+  const sharesValue = snapshot.shares?.value || null;
+  const netDebt = (snapshot.debt?.value || 0) - (snapshot.cash?.value || 0);
+  const assumptions = deriveModelAssumptions(ticker, snapshot, revenueValue, fcfValue, netDebt);
+  return {
+    ticker,
+    company: company.title,
+    cik,
+    resolver: company.resolver,
+    sourceMode: snapshot.sourceMode,
+    sourceRoute: snapshot.sourceRoute,
+    revenue: revenueValue,
+    revenueEnd: snapshot.revenue?.meta?.end || null,
+    fcf: fcfValue,
+    shares: sharesValue,
+    netDebt,
+    price: priceInfo.price || null,
+    priceSource: priceInfo.source,
+    assumptions,
+    ok: Boolean(revenueValue && sharesValue)
+  };
+}
+
+document.getElementById('ticker').addEventListener('keypress', (e) => { if (e.key === 'Enter') fetchData(); });
+
+</script>
+
+</body>
+</html>
